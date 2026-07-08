@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание — Hải Dancesport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text: #18181b;
+  --muted: #71717a;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --tbd-bg: #fafafa;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 20px 16px 32px;
+  max-width: 640px;
+  margin: 0 auto;
+  -webkit-font-smoothing: antialiased;
+}
+.top {
+  text-align: center;
+  padding: 8px 0 24px;
+  margin-bottom: 8px;
+}
+.venue {
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -.02em;
+}
+.legend-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.legend-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.p-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.tab {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  transition: background .15s, color .15s;
+  background: transparent;
+  color: var(--muted);
+}
+.tab.active { background: var(--accent); color: #fff; }
+.count {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.entries { display: flex; flex-direction: column; gap: 8px; }
+.entry {
+  display: flex;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.entry.tbd {
+  background: var(--tbd-bg);
+  border-style: dashed;
+  border-color: var(--border-strong);
+  opacity: .92;
+}
+.entry.wdsf { border-left: 3px solid #ca8a04; }
+.time-col { min-width: 52px; text-align: center; padding-top: 1px; flex-shrink: 0; }
+.time { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+.time.tbd-time { color: var(--muted); font-size: 14px; }
+.sk-num { font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+.heat { font-size: 10px; color: var(--accent); margin-top: 2px; font-weight: 600; }
+.sep { width: 1px; background: var(--border); flex-shrink: 0; align-self: stretch; }
+.body { flex: 1; min-width: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; align-items: center; }
+.tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: .02em;
+}
+.t-team { background: #f0f9ff; color: #0369a1; }
+.t-pair { background: #faf5ff; color: #7e22ce; }
+.t-solo { background: #f0fdf4; color: #15803d; }
+.t-wdsf { background: #fefce8; color: #a16207; }
+.t-round { background: #f4f4f5; color: #52525b; }
+.d-chip {
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #f4f4f5;
+  color: #3f3f46;
+  font-weight: 500;
+  border: 1px solid var(--border);
+}
+.cat { font-size: 13px; color: var(--text); margin-bottom: 8px; line-height: 1.45; font-weight: 500; }
+.px-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.footer {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="venue">Hải Dancesport · Nha Trang</div>
+  <div class="title">Расписание выступлений</div>
+</div>
+
+<div class="legend-label">Участники</div>
+<div class="legend-wrap" id="legend"></div>
+
+<div class="tabs" id="tabs"></div>
+<div class="count" id="count"></div>
+<div class="entries" id="entries"></div>
+
+<div class="footer">VIETNAM · Hải Dancesport<br>Nhà Văn Hoá Lao Động Khánh Hoà</div>
+
+<script>
+const DANCE={S:"Самба",C:"Ча-ча",R:"Румба",P:"Пасодобль",J:"Джайв",W:"Вальс",T:"Танго",VW:"Вен.вальс"};
+const PC={
+  "Riabova Polina":{dot:"#d97706"},
+  "Trubnikova Elizaveta":{dot:"#7c3aed"},
+  "Ivanchanko Anna":{dot:"#059669"},
+  "Abdrakhmanov Bogdan & Trubnikova Elizaveta":{dot:"#db2777"},
+  "Chakur Alisa":{dot:"#16a34a"}
+};
+const TAG_LABEL={team:"Команда",pair:"Пара",solo:"Соло",wdsf:"WDSF Open"};
+const TAG_CSS={team:"t-team",pair:"t-pair",solo:"t-solo",wdsf:"t-wdsf"};
+const DAYS=[
+  {
+    "label": "09 июля
+Четверг",
+    "entries": [
+      {
+        "time": "08:07",
+        "sk": 198,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F1 Latin",
+        "d": [
+          "S"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "h": 2
+      },
+      {
+        "time": "—",
+        "sk": 201,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F1 Latin · 1/4 финала",
+        "d": [
+          "S"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 204,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F1 Latin · 1/2 финала",
+        "d": [
+          "S"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "08:19",
+        "sk": 202,
+        "tag": "pair",
+        "cat": "Юниоры 1 · Класс E1 Latin",
+        "d": [
+          "S"
+        ],
+        "px": [
+          "Abdrakhmanov Bogdan & Trubnikova Elizaveta"
+        ]
+      },
+      {
+        "time": "08:48",
+        "sk": 211,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F2 Latin",
+        "d": [
+          "C"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "h": 2
+      },
+      {
+        "time": "—",
+        "sk": 213,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F2 Latin · 1/4 финала",
+        "d": [
+          "C"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 214,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F2 Latin · 1/2 финала",
+        "d": [
+          "C"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "09:22",
+        "sk": 221,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F3 Latin",
+        "d": [
+          "R"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 223,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F3 Latin · 1/4 финала",
+        "d": [
+          "R"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 225,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F3 Latin · 1/2 финала",
+        "d": [
+          "R"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "09:45",
+        "sk": 229,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F4 Latin",
+        "d": [
+          "P"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Trubnikova Elizaveta"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 231,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F4 Latin · 1/4 финала",
+        "d": [
+          "P"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 233,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F4 Latin · 1/2 финала",
+        "d": [
+          "P"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "09:49",
+        "sk": 230,
+        "tag": "pair",
+        "cat": "Юниоры 1 · Класс E4 Latin",
+        "d": [
+          "P"
+        ],
+        "px": [
+          "Abdrakhmanov Bogdan & Trubnikova Elizaveta"
+        ]
+      },
+      {
+        "time": "10:18",
+        "sk": 240,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F5 Latin",
+        "d": [
+          "J"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 242,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F5 Latin · 1/4 финала",
+        "d": [
+          "J"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 244,
+        "tag": "solo",
+        "cat": "Юниоры 1 · Класс F5 Latin · 1/2 финала",
+        "d": [
+          "J"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Riabova Polina",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      }
+    ]
+  },
+  {
+    "label": "10 июля
+Пятница",
+    "entries": [
+      {
+        "time": "08:06",
+        "sk": 300,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F1 Latin",
+        "d": [
+          "S"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 302,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F1 Latin · 1/4 финала",
+        "d": [
+          "S"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 305,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F1 Latin · 1/2 финала",
+        "d": [
+          "S"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "08:24",
+        "sk": 307,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F2 Latin",
+        "d": [
+          "C"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 310,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F2 Latin · 1/4 финала",
+        "d": [
+          "C"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 313,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F2 Latin · 1/2 финала",
+        "d": [
+          "C"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "08:43",
+        "sk": 314,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F3 Latin",
+        "d": [
+          "R"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 317,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F3 Latin · Финал",
+        "d": [
+          "R"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "09:01",
+        "sk": 321,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F4 Latin",
+        "d": [
+          "P"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 324,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F4 Latin · Финал",
+        "d": [
+          "P"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "09:19",
+        "sk": 328,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F5 Latin",
+        "d": [
+          "J"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ]
+      },
+      {
+        "time": "—",
+        "sk": 330,
+        "tag": "solo",
+        "cat": "Юниоры 2 · Класс F5 Latin · Финал",
+        "d": [
+          "J"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "10:45",
+        "sk": 342,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Trubnikova Elizaveta"
+        ],
+        "h": 4
+      },
+      {
+        "time": "—",
+        "sk": 345,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female · 1/4 финала",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 348,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female · 1/2 финала",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 351,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female · Финал",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Ivanchanko Anna",
+          "Trubnikova Elizaveta"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "15:00",
+        "sk": 354,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "h": 4
+      },
+      {
+        "time": "—",
+        "sk": 360,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female · 1/4 финала",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 364,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female · 1/2 финала",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      },
+      {
+        "time": "—",
+        "sk": 371,
+        "tag": "wdsf",
+        "cat": "WDSF Open · Юниоры I · Соло Latin Female · Финал",
+        "d": [
+          "S",
+          "C",
+          "R",
+          "P",
+          "J"
+        ],
+        "px": [
+          "Chakur Alisa"
+        ],
+        "tbd": true
+      }
+    ]
+  }
+];
+
+let active=0;
+
+(function buildLegend(){
+  const el=document.getElementById("legend");
+  Object.entries(PC).forEach(([name,c])=>{
+    el.insertAdjacentHTML("beforeend",`<div class="p-chip"><span class="dot" style="background:${c.dot}"></span>${name}</div>`);
+  });
+})();
+
+(function buildTabs(){
+  const el=document.getElementById("tabs");
+  DAYS.forEach((day,i)=>{
+    const b=document.createElement("button");
+    b.className="tab"+(i===0?" active":"");
+    b.textContent=day.label.replace("\n"," · ");
+    b.addEventListener("click",()=>{
+      document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      active=i;render();
+    });
+    el.appendChild(b);
+  });
+})();
+
+function pchip(name){
+  const c=PC[name];
+  if(!c) return `<span class="p-chip">${name}</span>`;
+  return `<span class="p-chip"><span class="dot" style="background:${c.dot}"></span>${name}</span>`;
+}
+
+function render(){
+  const day=DAYS[active];
+  const confirmed=day.entries.filter(e=>!e.tbd).length;
+  const rounds=day.entries.filter(e=>e.tbd).length;
+  document.getElementById("count").textContent=`${day.entries.length} выступлений · ${confirmed} с временем · ${rounds} туров на вылет`;
+  const el=document.getElementById("entries");
+  el.innerHTML="";
+  day.entries.forEach(e=>{
+    const dchips=e.d.map(x=>`<span class="d-chip">${DANCE[x]||x}</span>`).join("");
+    const roundTag=e.tbd?`<span class="tag t-round">след. тур</span>`:"";
+    el.insertAdjacentHTML("beforeend",`
+      <div class="entry${e.tag==="wdsf"?" wdsf":""}${e.tbd?" tbd":""}">
+        <div class="time-col">
+          <div class="time${e.tbd?" tbd-time":""}">${e.time}</div>
+          <div class="sk-num">СК ${e.sk}</div>
+          ${e.h?`<div class="heat">heat ${e.h}</div>`:""}
+        </div>
+        <div class="sep"></div>
+        <div class="body">
+          <div class="tags"><span class="tag ${TAG_CSS[e.tag]}">${TAG_LABEL[e.tag]}</span>${roundTag}${dchips}</div>
+          <div class="cat">${e.cat}</div>
+          <div class="px-list">${e.px.map(pchip).join("")}</div>
+        </div>
+      </div>`);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
